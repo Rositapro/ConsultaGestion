@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Servidor de Base de Datos
+  db-postgres:
+    image: postgres:15
+    container_name: db-postgres
+    restart: always
+    environment:
+      # Aquí usamos tus datos personalizados
+      POSTGRES_USER: Rosalinda
+      POSTGRES_PASSWORD: Rosa123
+      POSTGRES_DB: gestionconsulta
+    ports:
+      - "5432:5432"
+    volumes:
+      # Esto hace que tus tablas se creen solas al iniciar
+      - ./db:/docker-entrypoint-initdb.d
+
+  # Servidor Web con PHP
+  web-php:
+    build: .
+    container_name: web-php
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db-postgres
