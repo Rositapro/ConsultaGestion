@@ -1,24 +1,41 @@
--- Creación de la Tabla de Documentos
-CREATE TABLE IF NOT EXISTS documentosvigentes (
+-- 1. LIMPIEZA DE TABLAS VIEJAS (Por si acaso)
+DROP TABLE IF EXISTS sugerenciasemergencias CASCADE;
+DROP TABLE IF EXISTS logsconsultas CASCADE;
+DROP TABLE IF EXISTS documentosvigentes CASCADE;
+
+-- 2. TABLA DE DOCUMENTOS (Con la nueva columna "estado")
+CREATE TABLE documentosvigentes (
     idoriginal INT PRIMARY KEY,
-    titulodocumento VARCHAR(200) NOT NULL,
-    rutaarchivo VARCHAR(500) NOT NULL,
+    titulodocumento VARCHAR(255) NOT NULL,
     empresaid INT NOT NULL,
-    fechaaprobacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    fechaaprobacion TIMESTAMP NOT NULL,
+    rutaarchivo VARCHAR(255),
+    estado VARCHAR(20) DEFAULT 'vigente' -- <-- Aquí guardaremos si es 'vigente' o 'obsoleto'
 );
 
--- Creación de la Tabla de Auditoría
-CREATE TABLE IF NOT EXISTS logsconsultas (
+-- 3. TABLA DE LOGS / AUDITORÍA (Para registrar quién entra y qué ve)
+CREATE TABLE logsconsultas (
     idlog SERIAL PRIMARY KEY,
-    iddocumento INT,
-    usuarioconsulta VARCHAR(100),
-    fechaconsulta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_documento FOREIGN KEY (iddocumento) 
-        REFERENCES documentosvigentes(idoriginal) ON DELETE CASCADE
+    usuarioid INT NOT NULL,          -- El ID real que nos mandará Odeth en el login
+    nombreusuario VARCHAR(100),      -- Nombre del empleado
+    rolusuario VARCHAR(50),          -- Rol de producción, calidad, etc.
+    iddocumento INT REFERENCES documentosvigentes(idoriginal),
+    fechaacceso TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    accion VARCHAR(100) DEFAULT 'consultó documento'
 );
 
--- Datos de Prueba
-INSERT INTO documentosvigentes (idoriginal, titulodocumento, rutaarchivo, empresaid)
-VALUES 
-(101, 'manual de operacion planta a', 'archivos/manual_planta_a.pdf', 1),
-(102, 'guia de higiene y seguridad', 'archivos/guia_seguridad.pdf', 2);
+-- 4. NUEVA TABLA: SUGERENCIAS Y EMERGENCIAS CRÍTICAS (Para tu ventana flotante)
+CREATE TABLE sugerenciasemergencias (
+    idsugerencia SERIAL PRIMARY KEY,
+    iddocumento INT REFERENCES documentosvigentes(idoriginal),
+    usuarioid INT NOT NULL,
+    nombreusuario VARCHAR(100),
+    descripcion TEXT NOT NULL,       -- Aquí se guarda lo que escriban en el cuadro de texto
+    fechaenvio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    tipo VARCHAR(30) DEFAULT 'emergencia crítica'
+);
+
+-- 5. DATOS DE PRUEBA (Para que tu tabla no aparezca vacía al iniciar)
+INSERT INTO documentosvigentes (idoriginal, titulodocumento, empresaid, fechaaprobacion, rutaarchivo, estado) VALUES
+(101, 'manual de operacion planta a', 1, '2026-05-12 19:02:00', 'manual_planta_a.pdf', 'vigente'),
+(102, 'guia de higiene y seguridad', 2, '2026-05-12 19:02:00', 'guia_higiene.pdf', 'vigente');

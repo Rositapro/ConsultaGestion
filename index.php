@@ -1,23 +1,20 @@
 <?php
-// Incluimos la conexión que ya tienes lista
 require_once 'conexion.php';
 
-// 1. Lógica del buscador: Si el usuario escribió algo, lo guardamos en una variable
 $busqueda = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
 
 try {
-    // 2. Si hay una búsqueda, filtramos por el título del documento; si no, traemos todo
     if ($busqueda !== '') {
-        $sql = 'SELECT idoriginal, titulodocumento, empresaid, fechaaprobacion 
+        $sql = 'SELECT idoriginal, titulodocumento, empresaid, fechaaprobacion, estado 
                 FROM documentosvigentes 
                 WHERE titulodocumento ILIKE :busqueda 
-                ORDER BY idoriginal ASC';
+                ORDER BY estado ASC, idoriginal ASC';
         $stmt = $pdo->prepare($sql);
         $stmt->execute(['busqueda' => '%' . $busqueda . '%']);
     } else {
-        $sql = 'SELECT idoriginal, titulodocumento, empresaid, fechaaprobacion 
+        $sql = 'SELECT idoriginal, titulodocumento, empresaid, fechaaprobacion, estado 
                 FROM documentosvigentes 
-                ORDER BY idoriginal ASC';
+                ORDER BY estado ASC, idoriginal ASC';
         $stmt = $pdo->query($sql);
     }
     $documentos = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -30,164 +27,26 @@ try {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Gestión de Consultas - Rosalinda</title>
-    <style>
-        :root {
-            --azul-google: #1a73e8;
-            --azul-hover: #1557b0;
-            --gris-claro: #f8f9fa;
-            --blanco: #ffffff;
-            --texto-principal: #202124;
-            --verde-exito: #2ea44f;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background-color: var(--gris-claro);
-            color: var(--texto-principal);
-            margin: 0;
-            padding: 40px;
-        }
-
-        .contenedor {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: var(--blanco);
-            padding: 40px;
-            border-radius: 24px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-        }
-
-        h1 {
-            color: #2c3e50;
-            margin-bottom: 20px;
-            font-size: 28px;
-            text-align: center;
-        }
-
-        .bienvenida {
-            color: #5f6368;
-            font-size: 16px;
-            margin-bottom: 30px;
-        }
-
-        /* --- Estilos del Buscador --- */
-        .busqueda-container {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 30px;
-        }
-
-        input[type="text"] {
-            flex: 1;
-            padding: 12px 20px;
-            border: 1px solid #dadce0;
-            border-radius: 12px;
-            font-size: 16px;
-            transition: 0.3s;
-        }
-
-        input[type="text"]:focus {
-            border-color: var(--azul-google);
-            outline: none;
-        }
-
-        button, .btn-limpiar {
-            padding: 12px 30px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 15px;
-            cursor: pointer;
-            border: none;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        button {
-            background-color: var(--azul-google);
-            color: white;
-        }
-
-        button:hover {
-            background-color: var(--azul-hover);
-        }
-
-        .btn-limpiar {
-            background-color: #f1f3f4;
-            color: #3c4043;
-        }
-
-        .btn-limpiar:hover {
-            background-color: #e8eaed;
-        }
-
-        /* --- Tabla Estilizada --- */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th {
-            text-align: left;
-            padding: 15px;
-            background-color: #2980b9;
-            color: white;
-            font-size: 15px;
-        }
-
-        td {
-            padding: 15px;
-            border-bottom: 1px solid #eaeded;
-            font-size: 15px;
-        }
-
-        tr:nth-child(even) {
-            background-color: #fcfcfc;
-        }
-
-        .btn-ver {
-            background-color: var(--verde-exito);
-            color: white;
-            padding: 8px 16px;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: bold;
-            display: inline-block;
-        }
-
-        .btn-ver:hover {
-            opacity: 0.9;
-        }
-
-        .no-resultados {
-            text-align: center;
-            padding: 40px;
-            color: #70757a;
-            font-size: 16px;
-        }
-
-        .pie-pagina {
-            text-align: center;
-            margin-top: 40px;
-            font-size: 12px;
-            color: #9aa0a6;
-        }
-    </style>
+    <title>Control de Versiones y Distribución</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
 
 <div class="contenedor">
-    <h1>📄 Documentos Vigentes Disponibles</h1>
-    <p class="bienvenida">Bienvenida al Sistema de Gestión Documental. A continuación se muestran los manuales aprobados:</p>
+    
+    <div class="header-sistema">
+        <div>
+            <h1>Control de Versiones y Distribución</h1>
+            <span style="color: #64748b; font-size: 14px;">Repositorio Documental - Destinado a: Alpha - Producción</span>
+        </div>
+    </div>
 
     <form method="GET" action="index.php" class="busqueda-container">
-        <input type="text" name="buscar" placeholder="Buscar por título del documento..." value="<?php echo htmlspecialchars($busqueda); ?>">
-        <button type="submit">Buscar</button>
+        <input type="text" name="buscar" class="input-buscar" placeholder="Buscar por nombre del archivo..." value="<?php echo htmlspecialchars($busqueda); ?>">
+        <button type="submit" class="btn-azul"><i class="bi bi-search"></i> Buscar</button>
         <?php if ($busqueda !== ''): ?>
-            <a href="index.php" class="btn-limpiar">Limpiar filtro</a>
+            <a href="index.php" class="btn-gris">Limpiar</a>
         <?php endif; ?>
     </form>
 
@@ -195,44 +54,91 @@ try {
         <table>
             <thead>
                 <tr>
-                    <th style="width: 8%;">ID</th>
-                    <th style="width: 40%;">Título del Documento</th>
-                    <th style="width: 15%;">Empresa</th>
-                    <th style="width: 22%;">Fecha Aprobación</th>
-                    <th style="width: 15%;">Acción</th>
+                    <th style="width: 10%;">CÓDIGO</th>
+                    <th style="width: 40%;">NOMBRE DEL ARCHIVO</th>
+                    <th style="width: 15%;">EMPRESA</th>
+                    <th style="width: 15%;">ESTADO</th>
+                    <th style="width: 20%;">ACCIONES DEL FILE-SERVER</th>
                 </tr>
             </thead>
             <tbody>
                 <?php foreach ($documentos as $row): ?>
                     <tr>
-                        <td><?php echo htmlspecialchars($row['idoriginal']); ?></td>
-                        <td><?php echo htmlspecialchars($row['titulodocumento']); ?></td>
+                        <td><strong>ISO-<?php echo htmlspecialchars($row['idoriginal']); ?></strong></td>
                         <td>
-                            <?php echo ($row['empresaid'] == 1) ? 'Empresa 1' : 'Empresa 2'; ?>
+                            <i class="bi bi-file-earmark-pdf-fill" style="color: #dc3545; font-size: 16px; margin-right: 5px;"></i> 
+                            <?php echo htmlspecialchars($row['titulodocumento']); ?>.pdf
+                        </td>
+                        <td><?php echo ($row['empresaid'] == 1) ? 'Empresa 1' : 'Empresa 2'; ?></td>
+                        <td>
+                            <?php if (strtolower($row['estado']) === 'vigente'): ?>
+                                <span class="badge badge-vigente">Vigente</span>
+                            <?php else: ?>
+                                <span class="badge badge-obsoleto">Obsoleto</span>
+                            <?php endif; ?>
                         </td>
                         <td>
-                            <?php 
-                                // Formato bonito de fecha
-                                $fecha = new DateTime($row['fechaaprobacion']);
-                                echo $fecha->format('d/m/Y H:i'); 
-                            ?>
-                        </td>
-                        <td>
-                            <a href="visor.php?id=<?php echo $row['idoriginal']; ?>" class="btn-ver">Ver Documento</a>
+                            <div class="acciones-grupo">
+                                <a href="visor.php?id=<?php echo $row['idoriginal']; ?>" class="action-icon" title="Ver Documental">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="#" class="action-icon" title="Descargar">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <a href="#modalSugerencia-<?php echo $row['idoriginal']; ?>" class="action-icon" title="Editar / Sugerencia">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="#modalEmergencia-<?php echo $row['idoriginal']; ?>" class="action-icon" title="Emitir Emergencia Crítica" style="color: #dc3545; border-color: #fce8e6;">
+                                    <i class="bi bi-exclamation-triangle"></i>
+                                </a>
+                            </div>
                         </td>
                     </tr>
+
+                    <div id="modalEmergencia-<?php echo $row['idoriginal']; ?>" class="modal-overlay">
+                        <div class="modal-box">
+                            <a href="#" class="modal-close">&times;</a>
+                            <div class="modal-header" style="color: #dc3545;">
+                                <i class="bi bi-exclamation-triangle-fill"></i> Emergencia Crítica
+                            </div>
+                            <p style="font-size: 13px; color: #4b5563; margin-bottom: 5px;">
+                                Documento: <strong>ISO-<?php echo $row['idoriginal']; ?> - <?php echo htmlspecialchars($row['titulodocumento']); ?></strong>
+                            </p>
+                            
+                            <form action="procesar_emergencia.php" method="POST">
+                                <input type="hidden" name="id_documento" value="<?php echo $row['idoriginal']; ?>">
+                                <input type="hidden" name="tipo_reporte" value="emergencia">
+                                <textarea class="textarea-emergencia" name="descripcion" placeholder="Escribe detalladamente el motivo de la emergencia o paro de línea aquí..." required></textarea>
+                                <button type="submit" class="btn-transmitir" style="background-color: #dc3545;">Enviar Transmisión Crítica</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div id="modalSugerencia-<?php echo $row['idoriginal']; ?>" class="modal-overlay">
+                        <div class="modal-box">
+                            <a href="#" class="modal-close">&times;</a>
+                            <div class="modal-header" style="color: #ff9800;">
+                                <i class="bi bi-pencil-square"></i> Sugerencia de Cambio
+                            </div>
+                            <p style="font-size: 13px; color: #4b5563; margin-bottom: 5px;">
+                                Documento: <strong>ISO-<?php echo $row['idoriginal']; ?> - <?php echo htmlspecialchars($row['titulodocumento']); ?></strong>
+                            </p>
+                            
+                            <form action="procesar_emergencia.php" method="POST">
+                                <input type="hidden" name="id_documento" value="<?php echo $row['idoriginal']; ?>">
+                                <input type="hidden" name="tipo_reporte" value="sugerencia">
+                                <textarea class="textarea-emergencia" name="descripcion" placeholder="Escribe aquí las correcciones sugeridas para que las revise Odeth..." required></textarea>
+                                <button type="submit" class="btn-transmitir" style="background-color: #ff9800;">Enviar Sugerencia</button>
+                            </form>
+                        </div>
+                    </div>
+
                 <?php endforeach; ?>
             </tbody>
         </table>
     <?php else: ?>
-        <div class="no-resultados">
-            No se encontraron documentos vigentes que coincidan con "<strong><?php echo htmlspecialchars($busqueda); ?></strong>".
-        </div>
+        <p style="text-align: center; color: #64748b; padding: 20px;">No se encontraron documentos vigentes coincidiendo con la búsqueda.</p>
     <?php endif; ?>
-
-    <div class="pie-pagina">
-        Proyecto Integrador - Rosalinda | Materias: BD, Web y Virtualización
-    </div>
 </div>
 
 </body>

@@ -1,23 +1,7 @@
 version: '3.8'
 
 services:
-  # Servidor de Base de Datos
-  db-postgres:
-    image: postgres:15
-    container_name: db-postgres
-    restart: always
-    environment:
-      # Aquí usamos tus datos personalizados
-      POSTGRES_USER: Rosalinda
-      POSTGRES_PASSWORD: Rosa123
-      POSTGRES_DB: gestionconsulta
-    ports:
-      - "5432:5432"
-    volumes:
-      # Esto hace que tus tablas se creen solas al iniciar
-      - ./db:/docker-entrypoint-initdb.d
-
-  # Servidor Web con PHP
+  # Servidor Web PHP
   web-php:
     build: .
     container_name: web-php
@@ -27,3 +11,23 @@ services:
       - .:/var/www/html
     depends_on:
       - db-postgres
+
+  # Base de Datos PostgreSQL
+  db-postgres:
+    image: postgres:16
+    container_name: db-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: Rosalinda
+      POSTGRES_PASSWORD: Rosa123
+      POSTGRES_DB: gestionconsulta
+    volumes:
+      # --- ESTE ES EL TÚNEL DE DATOS PERSISTENTE ---
+      - pg_datos_proyecto:/var/lib/postgresql/data
+      # Tu script para crear las tablas por primera vez
+      - ./db:/docker-entrypoint-initdb.d
+
+# --- AQUÍ DECLARAMOS EL VOLUMEN EN TU COMPUTADORA ---
+volumes:
+  pg_datos_proyecto:
