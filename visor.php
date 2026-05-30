@@ -1,8 +1,15 @@
 <?php
+// 1. Iniciamos la sesión para saber quién está navegando
 session_start();
+
+// Si alguien intenta ver un documento sin loguearse, lo detenemos
+if (!isset($_SESSION['nombreusuario'])) {
+    die("Error: No has iniciado sesión en el sistema.");
+}
+
 require 'conexion.php';
 
-// 1. Validar que el ID del documento exista en la URL
+// Validar que el ID del documento exista en la URL
 if (!isset($_GET['id']) || empty($_GET['id'])) {
     die("Error: ID de documento no especificado.");
 }
@@ -10,7 +17,7 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 $idDocumento = intval($_GET['id']);
 
 try {
-    // 2. Consulta corregida apuntando a la tabla 'documento'
+    // Consulta apuntando a la tabla 'documento'
     $sqlDoc = "SELECT titulodocumento, rutaarchivo FROM documento WHERE iddocumento = :id";
     $stmtDoc = $pdo->prepare($sqlDoc);
     $stmtDoc->bindParam(':id', $idDocumento, PDO::PARAM_INT);
@@ -18,7 +25,6 @@ try {
     
     $documento = $stmtDoc->fetch(PDO::FETCH_ASSOC);
 
-    // Si el documento no existe en la base de datos
     if (!$documento) {
         die("Error: El documento solicitado no existe en el repositorio.");
     }
@@ -26,15 +32,16 @@ try {
     $rutaCompleta = $documento['rutaarchivo'];
     $titulo = $documento['titulodocumento'];
 
-    // 3. REGISTRO DE AUDITORÍA: Insertar el log de visualización en 'logsconsultas'
+    // 2. AUDITORÍA REAL: Aquí también cambiamos 'Rosalinda (Prueba)' por el usuario de la sesión
     $sqlLog = "INSERT INTO logsconsultas (iddocumento, nombreusuario, rolusuario, accion) 
-               VALUES (:id, 'Rosalinda (Prueba)', 'Operario Planta', 'consultar')";
+               VALUES (:id, :nombre, 'Operario Planta', 'consultar')";
     $stmtLog = $pdo->prepare($sqlLog);
     $stmtLog->bindParam(':id', $idDocumento, PDO::PARAM_INT);
+    $stmtLog->bindParam(':nombre', $_SESSION['nombreusuario']); // <- ¡Listo!
     $stmtLog->execute();
 
 } catch (PDOException $e) {
-    die("Error en el Visor de Auditoría. Hubo un problema al registrar la trazabilidad: " . $e->getMessage());
+    die("Error en el Visor de Auditoría: " . $e->getMessage());
 }
 ?>
 <!DOCTYPE html>
@@ -45,50 +52,19 @@ try {
     <title>Visor de Documento - <?= htmlspecialchars($titulo) ?></title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <style>
-        /* Estilos oscuros profesionales para el visor de PDFs */
         body { 
-            margin: 0; 
-            padding: 0; 
-            background-color: #525659; /* Gris oscuro tipo Chrome */
-            height: 100vh; 
-            display: flex; 
-            flex-direction: column; 
-            font-family: Arial, sans-serif;
+            margin: 0; padding: 0; background-color: #525659; 
+            height: 100vh; display: flex; flex-direction: column; font-family: Arial, sans-serif;
         }
         .header-visor { 
-            background-color: #323639; 
-            color: white; 
-            padding: 10px 20px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.5); 
+            background-color: #323639; color: white; padding: 10px 20px; 
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.5); 
         }
-        .header-visor a { 
-            color: white; 
-            text-decoration: none; 
-            font-size: 20px; 
-            padding: 5px 10px;
-        }
-        .header-visor a:hover {
-            background-color: #444;
-            border-radius: 50%;
-        }
-        .header-visor h2 { 
-            margin: 0; 
-            font-size: 16px; 
-            font-weight: normal; 
-        }
-        iframe { 
-            flex-grow: 1; 
-            border: none; 
-            width: 100%; 
-        }
-        .error-msj {
-            color: white;
-            text-align: center;
-            margin-top: 50px;
-        }
+        .header-visor a { color: white; text-decoration: none; font-size: 20px; padding: 5px 10px; }
+        .header-visor a:hover { background-color: #444; border-radius: 50%; }
+        .header-visor h2 { margin: 0; font-size: 16px; font-weight: normal; }
+        iframe { flex-grow: 1; border: none; width: 100%; }
+        .error-msj { color: white; text-align: center; margin-top: 50px; }
     </style>
 </head>
 <body>
