@@ -1,58 +1,47 @@
--- =========================================================================
--- PROYECTO FINAL INTEGRADOR - MÓDULO DE CONSULTA Y REPORTES
--- Alumna: Rosalinda Cedillo Osornio
--- Estándar estricto: Todo en minúsculas para compatibilidad nativa con PostgreSQL
--- =========================================================================
-
--- 1. ELIMINACIÓN DE TABLAS EN CASO DE EXISTIR (Para reconstrucción limpia)
-DROP TABLE IF EXISTS sugerenciasemergencias CASCADE;
+-- 1. ELIMINACIÓN DE TABLAS (Orden estricto por dependencias)
 DROP TABLE IF EXISTS logsconsultas CASCADE;
+DROP TABLE IF EXISTS sugerenciasemergencias CASCADE;
 DROP TABLE IF EXISTS documento CASCADE;
+DROP TABLE IF EXISTS iso CASCADE;
+DROP TABLE IF EXISTS empresa CASCADE;
 
--- 2. TABLA PRINCIPAL DE DOCUMENTOS (Todo minúsculas)
+-- 2. TABLA DE EMPRESAS (La base de tu multi-tenencia)
+CREATE TABLE empresa (
+    empresaid SERIAL PRIMARY KEY,
+    nombreempresa VARCHAR(100) NOT NULL
+);
+
+-- 3. TABLA DE ISOs
+CREATE TABLE iso (
+    idiso SERIAL PRIMARY KEY,
+    nombreiso VARCHAR(50) NOT NULL,
+    descripcion TEXT
+);
+
+-- 4. TABLA DE DOCUMENTOS (Relacionada con empresa e iso)
 CREATE TABLE documento (
-    iddocumento INT PRIMARY KEY,               -- El mismo ID único que te enviará Odeth desde .NET
-    titulodocumento VARCHAR(150) NOT NULL,     
+    iddocumento SERIAL PRIMARY KEY,
+    titulodocumento VARCHAR(150) NOT NULL,
     codigo VARCHAR(50) NOT NULL,
     version INT NOT NULL,
     rutaarchivo VARCHAR(255) NOT NULL,
-    fechapublicacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    empresaid INT NOT NULL,                    -- Mapeo Multi-empresa (1 = Automotriz, 2 = Farmacéutica)
-    estado VARCHAR(20) DEFAULT 'vigente'       -- Control Clave: 'vigente' u 'obsoleto' (en minúsculas)
+    empresaid INT NOT NULL REFERENCES empresa(empresaid),
+    idiso INT NOT NULL REFERENCES iso(idiso),
+    estado VARCHAR(20) DEFAULT 'vigente'
 );
 
--- 3. TABLA DE AUDITORÍA Y TRAZABILIDAD (Logs de Consulta)
-CREATE TABLE logsconsultas (
-    idlog SERIAL PRIMARY KEY,
-    iddocumento INT NOT NULL,
-    nombreusuario VARCHAR(100) DEFAULT 'Rosalinda (Prueba)',
-    rolusuario VARCHAR(50) DEFAULT 'Operario Planta',
-    fechaconsulta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    accion VARCHAR(50) DEFAULT 'consultar',    
-    FOREIGN KEY (iddocumento) REFERENCES documento(iddocumento) ON DELETE CASCADE
-);
+-- 5. INSERTAR DATOS INICIALES
+-- Insertamos las empresas
+INSERT INTO empresa (nombreempresa) VALUES ('Empresa A'), ('Empresa B');
 
--- 4. TABLA DE SUGERENCIAS Y EMERGENCIAS CRÍTICAS (Ventana Flotante / Modal)
-CREATE TABLE sugerenciasemergencias (
-    idsugerencia SERIAL PRIMARY KEY,
-    iddocumento INT NOT NULL,
-    tiporeporte VARCHAR(30) NOT NULL,          
-    comentario TEXT NOT NULL,
-    nombreusuario VARCHAR(100) DEFAULT 'Rosalinda (Prueba)',
-    fechaenvio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (iddocumento) REFERENCES documento(iddocumento) ON DELETE CASCADE
-);
+-- Insertamos las ISOs
+INSERT INTO iso (nombreiso, descripcion) VALUES 
+('ISO-9001', 'Gestión de Calidad'),
+('ISO-14001', 'Gestión Ambiental'),
+('ISO-27001', 'Seguridad de la Información');
 
--- =========================================================================
--- REGISTROS SEMILLA (Con el estado en minúsculas)
--- =========================================================================
-
-INSERT INTO documento (iddocumento, titulodocumento, codigo, version, rutaarchivo, empresaid, estado) VALUES
-(101, 'Manual de Identidad Institucional', 'ISO-9000-IDE', 2, 'archivos/manual_identidad_v2.pdf', 1, 'vigente'),
-(102, 'Bitácora de Mantenimiento Preventivo', 'ISO-14001-MAN', 1, 'archivos/bitacora_manto_v1.pdf', 1, 'vigente'),
-(103, 'Programa de Capacitación Ambiental', 'ISO-14001-CAP', 1, 'archivos/capacitacion_v1.pdf', 1, 'vigente'),
-(104, 'Plan de Gestión Ambiental', 'ISO-14001-AMB', 3, 'archivos/gestion_ambiental_v3.pdf', 2, 'vigente'),
-(105, 'Política de Seguridad de la Información', 'ISO-9000-SEG', 1, 'archivos/seguridad_info_v1.pdf', 2, 'vigente'),
-(201, 'Manual de Identidad Institucional (Obsoleto)', 'ISO-9000-IDE', 1, 'archivos/manual_identidad_v1.pdf', 1, 'obsoleto'),
-(202, 'Plan de Gestión Ambiental (Archivo Viejo)', 'ISO-14001-AMB', 2, 'archivos/gestion_ambiental_v2.pdf', 2, 'obsoleto'),
-(203, 'Plan de Gestión Ambiental (Histórico)', 'ISO-14001-AMB', 1, 'archivos/gestion_ambiental_v1.pdf', 2, 'obsoleto');
+-- Insertamos documentos
+INSERT INTO documento (titulodocumento, codigo, version, rutaarchivo, empresaid, idiso, estado) VALUES 
+('Manual de Calidad', 'ISO-9001-01', 1, 'archivos/manual.pdf', 1, 1, 'vigente'),
+('Política Ambiental', 'ISO-14001-01', 1, 'archivos/ambiental.pdf', 1, 2, 'vigente'),
+('Plan de Seguridad', 'ISO-27001-01', 1, 'archivos/seguridad.pdf', 2, 3, 'vigente');
