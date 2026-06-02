@@ -1,232 +1,122 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap');
+
 :root {
-    --bg-main: #f3f4f6;
-    --card-bg: #ffffff;
-    --text-primary: #1f2937;
-    --text-muted: #4b5563;
-    --blue-primary: #1a73e8;
-    --blue-hover: #1557b0;
-    --green-success: #2ea44f;
-    --red-danger: #dc3545;
-    --orange-warning: #ff9800;
-    --gray-badge: #e5e7eb;
+    --dark-espresso: #1A120B;
+    --mocha-brown: #3C2A21;
+    --warm-taupe: #D5CEB8;
+    --champagne-ivory: #F4F0E6;
+    --gold-accent: #C4A45C;
+    --text-dark: #2C241B;
+    --error-red: #8B2E2E;
+    --light-border: #E8E5DF;
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: var(--bg-main);
-    color: var(--text-primary);
+    font-family: 'Lato', sans-serif;
+    background-color: var(--champagne-ivory);
+    color: var(--text-dark);
     margin: 0;
-    padding: 30px;
-}
-
-.contenedor {
-    max-width: 1100px;
-    margin: 0 auto;
-    background: var(--card-bg);
-    padding: 35px;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
-}
-
-.header-sistema {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 30px;
-    border-bottom: 2px solid #f3f4f6;
-    padding-bottom: 20px;
+    padding: 30px 20px;
 }
 
 h1 {
-    font-size: 26px;
-    color: #2c3e50;
-    margin: 0;
+    font-family: 'Playfair Display', serif;
+    color: var(--dark-espresso);
+    margin-bottom: 5px;
 }
 
-.busqueda-container {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-}
-
-.input-buscar {
-    flex: 1;
-    padding: 12px 18px;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    font-size: 15px;
-    transition: 0.2s;
-}
-
-.input-buscar:focus {
-    border-color: var(--blue-primary);
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
-}
-
-.btn-azul, .btn-gris {
-    padding: 12px 24px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 15px;
-    cursor: pointer;
-    border: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-}
-
-.btn-azul { background-color: var(--blue-primary); color: white; }
-.btn-azul:hover { background-color: var(--blue-hover); }
-.btn-gris { background-color: #f3f4f6; color: var(--text-muted); }
-.btn-gris:hover { background-color: #e5e7eb; }
-
-/* Botón de Emergencia Esquina Superior */
-.btn-emergencia {
-    background-color: var(--red-danger);
-    color: white;
-    padding: 10px 18px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    border: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.2s;
-}
-.btn-emergencia:hover {
-    background-color: #b91c1c;
-    transform: translateY(-2px);
-}
-
-/* Tabla Estilizada */
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th {
-    background-color: #f8fafc;
-    color: #64748b;
-    padding: 14px 16px;
-    text-align: left;
-    font-weight: 600;
-    font-size: 14px;
-    border-bottom: 2px solid #e2e8f0;
-}
-
-td {
-    padding: 16px;
-    border-bottom: 1px solid #f1f5f9;
-    font-size: 14px;
-}
-
-tr:hover {
-    background-color: #f8fafc;
-}
-
-/* Badges de Estados */
-.badge {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-block;
-}
-.badge-vigente { background-color: #e6f4ea; color: var(--green-success); }
-.badge-obsoleto { background-color: #fce8e6; color: var(--red-danger); }
-
-/* Grupo de Acciones en la Tabla */
-.acciones-grupo {
-    display: flex;
-    gap: 8px;
-}
-
-.action-icon {
-    padding: 8px;
-    border-radius: 6px;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: 0.2s;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    border: 1px solid #e5e7eb;
-    background: white;
-}
-
-.action-icon:hover {
-    background-color: #f9fafb;
-    color: var(--blue-primary);
-    border-color: var(--blue-primary);
-}
-
-/* --- LOGICA DE LA VENTANA FLOTANTE (MODAL) --- */
-.modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(4px);
-    display: none; /* Se activa con CSS :target */
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-}
-
-.modal-overlay:target {
-    display: flex;
-}
-
-.modal-box {
-    background: white;
+.contenedor {
+    max-width: 1200px;
+    margin: 0 auto;
+    background-color: white;
     padding: 30px;
-    border-radius: 16px;
-    width: 100%;
-    max-width: 450px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-    position: relative;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(26, 18, 11, 0.05);
+    border-top: 4px solid var(--gold-accent);
 }
 
-.modal-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--orange-warning);
-    font-size: 18px;
-    font-weight: bold;
-    margin-bottom: 15px;
-}
-
-.modal-close {
-    position: absolute;
-    top: 15px; right: 20px;
-    text-decoration: none;
-    color: #9ca3af;
-    font-size: 22px;
-}
-
-.textarea-emergencia {
-    width: 100%;
-    height: 120px;
-    padding: 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    margin: 15px 0;
-    font-family: inherit;
-    resize: none;
-    box-sizing: border-box;
-}
-
-.btn-transmitir {
-    width: 100%;
-    background-color: #0099b8;
+/* Re-estilizando botones genericos para buscar/ver/descargar */
+button, .btn-action {
+    background: var(--mocha-brown);
     color: white;
-    padding: 12px;
     border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    background-color: var(--dark-espresso);
+}
+
+/* Buscador */
+input[type="text"] {
+    border: 1px solid var(--warm-taupe) !important;
+    font-family: 'Lato', sans-serif;
+}
+input[type="text"]:focus {
+    border-color: var(--gold-accent) !important;
+    box-shadow: 0 0 0 3px rgba(196, 164, 92, 0.2) !important;
+}
+
+/* Iconos de la tabla */
+.bi-eye-fill, .bi-download, .bi-pencil-fill, .bi-bell-fill {
+    color: var(--mocha-brown);
+    transition: color 0.2s;
+}
+
+.bi-eye-fill:hover, .bi-download:hover {
+    color: var(--gold-accent) !important;
+}
+
+.bi-file-earmark-pdf-fill {
+    color: var(--error-red) !important; /* Mantener rojo para el PDF */
+}
+
+/* Modificando los enlaces directos en el HTML desde el CSS (Sobrescribiendo estilos en línea si los hay) */
+table th {
+    color: var(--mocha-brown) !important;
+    border-bottom: 2px solid var(--warm-taupe) !important;
+    font-family: 'Playfair Display', serif;
+    text-transform: uppercase;
+}
+
+table td {
+    color: var(--text-dark) !important;
+    border-bottom: 1px solid var(--light-border) !important;
+}
+
+/* Pestañas */
+.pestañas a {
+    color: var(--warm-taupe);
+    transition: all 0.3s;
+}
+
+.pestañas a:hover {
+    color: var(--mocha-brown) !important;
+}
+
+/* Sobrescribir el borde de la pestaña activa que pusimos en index.php */
+a[style*="border-bottom: 3px solid #1a73e8"] {
+    border-bottom-color: var(--gold-accent) !important;
+    color: var(--mocha-brown) !important;
+}
+a[style*="color: #1a73e8"] {
+    color: var(--mocha-brown) !important;
+}
+
+/* Barra superior de usuario */
+.user-bar {
+    background-color: #FAFAF8 !important;
+    border: 1px solid var(--light-border);
+}
+.user-name {
+    color: var(--mocha-brown) !important;
+}
+
+/* Modal de Emergencia */
+#modalEmergencia > div {
+    border-top: 4px solid var(--error-red);
+    background-color: white;
+}
+#modalEmergencia button[type="submit"] {
+    background-color: var(--error-red) !important;
 }

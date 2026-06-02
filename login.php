@@ -3,26 +3,19 @@ session_start();
 
 $error_login = "";
 
-// Si el usuario presiona el botón de entrar
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
     $correo = trim($_POST['correo']);
     $password = trim($_POST['password']);
     
-    // 1. Preparamos el paquete de datos para enviárselo a Odeth
     $datos_a_enviar = json_encode(array(
         "correo" => $correo,
         "password" => $password
     ));
 
-    // =====================================================================
-    // ⚠️ LA RUTA DE ODETH: 
-    // Aquí deberás poner la URL exacta del endpoint de login que haga Odeth en .NET.
-    // Ejemplo temporal: http://host.docker.internal:5000/api/login
-    // =====================================================================
-    $url_odeth = "http://localhost/api/simulador_odeth.php";
+    // RUTA DE ODETH
+    $url_odeth = "http://localhost/api/simulador_odeth.php"; 
 
-    // 2. Iniciamos la comunicación con el sistema de Odeth (Usando cURL)
     $ch = curl_init($url_odeth);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
@@ -32,24 +25,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         'Content-Length: ' . strlen($datos_a_enviar)
     ));
 
-    // 3. Ejecutamos la petición y guardamos la respuesta de Odeth
     $respuesta_json = curl_exec($ch);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    // 4. Analizamos la respuesta
-    if ($http_code == 200) { // 200 significa "OK / Éxito" en el mundo de las APIs
-        
+    if ($http_code == 200) { 
         $datos_usuario = json_decode($respuesta_json);
         
-        // Verificamos que Odeth nos haya mandado los datos esperados
         if (isset($datos_usuario->nombre) && isset($datos_usuario->idusuario)) {
-            // Guardamos los datos REALES en la memoria del navegador
             $_SESSION['idusuario'] = $datos_usuario->idusuario;
             $_SESSION['nombreusuario'] = $datos_usuario->nombre;
             $_SESSION['rolusuario'] = isset($datos_usuario->rol) ? $datos_usuario->rol : 'Operario';
             
-            // Lo enviamos directo a tu portal principal
             header("Location: index.php");
             exit();
         } else {
@@ -57,10 +44,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         
     } elseif ($http_code == 401 || $http_code == 404) {
-        // 401 o 404 significaría que Odeth no encontró el usuario o la contraseña está mal
         $error_login = "Credenciales incorrectas. Verifica tu correo y contraseña.";
     } else {
-        // Si el contenedor de Odeth está apagado o hay un error de conexión
         $error_login = "Error de conexión con el servidor central de autenticación.";
     }
 }
@@ -70,58 +55,155 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acceso Corporativo - Alpha</title>
+    <title>Acceso Seguro - QualityDoc</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Lato:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --dark-espresso: #1A120B;
+            --mocha-brown: #3C2A21;
+            --warm-taupe: #D5CEB8;
+            --champagne-ivory: #F4F0E6;
+            --gold-accent: #C4A45C;
+            --text-dark: #2C241B;
+            --error-red: #8B2E2E;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f1f3f4;
+            font-family: 'Lato', sans-serif;
+            background-color: var(--champagne-ivory);
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
+            color: var(--text-dark);
         }
+
         .login-card {
             background-color: white;
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(26, 18, 11, 0.08);
             width: 100%;
-            max-width: 350px;
+            max-width: 400px;
             text-align: center;
+            border-top: 4px solid var(--gold-accent);
         }
-        .login-card h2 { color: #202124; margin-bottom: 5px; }
-        .login-card p { color: #5f6368; font-size: 14px; margin-bottom: 30px; }
-        .input-group { margin-bottom: 20px; text-align: left; }
-        .input-group label { display: block; color: #5f6368; font-size: 13px; margin-bottom: 5px; font-weight: bold; }
-        .input-group input { width: 100%; padding: 10px; border: 1px solid #dadce0; border-radius: 8px; box-sizing: border-box; outline: none; }
-        .input-group input:focus { border-color: #1a73e8; }
-        .btn-login { background-color: #1a73e8; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .btn-login:hover { background-color: #1557b0; }
-        .error-msj { color: #ea4335; font-size: 13px; margin-bottom: 15px; font-weight: bold; }
+
+        .brand-text {
+            font-family: 'Cinzel Decorative', cursive;
+            color: var(--mocha-brown);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .brand-dot {
+            color: var(--gold-accent);
+        }
+
+        .login-card p {
+            font-family: 'Playfair Display', serif;
+            color: var(--mocha-brown);
+            font-size: 16px;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-dark);
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 40px; /* Espacio para el ícono */
+            border: 1px solid var(--warm-taupe);
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            font-family: 'Lato', sans-serif;
+            transition: all 0.3s ease;
+            background-color: #FAFAF8;
+        }
+
+        .input-group i {
+            position: absolute;
+            top: 38px;
+            left: 15px;
+            color: var(--gold-accent);
+        }
+
+        .input-group input:focus {
+            border-color: var(--gold-accent);
+            box-shadow: 0 0 0 3px rgba(196, 164, 92, 0.2);
+            background-color: white;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--mocha-brown), var(--dark-espresso));
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            font-family: 'Lato', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, var(--dark-espresso), var(--mocha-brown));
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 18, 11, 0.2);
+        }
+
+        .error-msj {
+            color: var(--error-red);
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            background-color: rgba(139, 46, 46, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid var(--error-red);
+        }
     </style>
 </head>
 <body>
 
     <div class="login-card">
-        <div style="font-size: 40px; color: #1a73e8; margin-bottom: 10px;">
-            <i class="bi bi-shield-lock-fill"></i>
-        </div>
-        <h2>Acceso al Sistema</h2>
-        <p>Módulo de Consulta Documental</p>
+        <div class="brand-text">Quality<span class="brand-dot">Doc</span></div>
+        <p>Módulo de Consulta y Reportes</p>
 
         <?php if ($error_login !== ""): ?>
-            <div class="error-msj"><?= htmlspecialchars($error_login) ?></div>
+            <div class="error-msj"><i class="bi bi-exclamation-circle-fill"></i> <?= htmlspecialchars($error_login) ?></div>
         <?php endif; ?>
 
         <form method="POST" action="login.php">
             <div class="input-group">
                 <label>Correo Electrónico Corporativo</label>
-                <input type="email" name="correo" placeholder="ejemplo@alpha.com" required>
+                <i class="bi bi-envelope"></i>
+                <input type="email" name="correo" placeholder="ejemplo@qualitydoc.com" required>
             </div>
             <div class="input-group">
                 <label>Contraseña</label>
+                <i class="bi bi-key"></i>
                 <input type="password" name="password" placeholder="••••••••" required>
             </div>
             <button type="submit" class="btn-login">Verificar e Ingresar</button>
